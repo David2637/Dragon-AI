@@ -63,20 +63,31 @@ jobs:
           print("ONNX bytes:", Path("models/dragon/wake.onnx").stat().st_size)
           PY
 
-      - name: Publish trained model to the repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models/dragon/wake.onnx models/dragon/wake.json
-          git commit -m "Add trained Dragon wake-word model"
-          git push
-
       - name: Upload model files as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: dragon-wake-word-model
           path: models/dragon/
           if-no-files-found: error
+
+      - name: Publish trained model to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/dragon/wake.onnx models/dragon/wake.json
+          git commit -m "Add trained Dragon wake-word model"
+          # Another workflow or web edit may have updated main while this
+          # training job was running. Rebase the model commit before pushing.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Could not publish model after five attempts" >&2
+          exit 1
 
       - name: Write training summary
         if: always()
