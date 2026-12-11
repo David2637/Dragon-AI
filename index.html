@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="Dragon AI — your assistant, wherever you go.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./dragon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Dragon AI</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><img src="./dragon.svg" alt="" class="brand-mark"><span>Dragon <b>AI</b></span></div>
+      <button class="new-chat" id="new-chat">＋ New chat</button>
+      <p class="side-label">RECENT</p>
+      <div id="history" class="history"></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Dragon AI · Preview</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" aria-label="Open menu">☰</button>
+        <div class="top-title">Dragon AI <span class="preview-pill">PREVIEW</span></div>
+        <button class="icon-button" id="theme-button" aria-label="Toggle theme">☼</button>
+      </header>
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <img src="./dragon.svg" class="hero-mark" alt="Dragon AI logo">
+          <p class="eyebrow">YOUR AI ASSISTANT</p>
+          <h1>What can I help<br><span>you with?</span></h1>
+          <p class="welcome-copy">Ask a question, explore an idea or get something done.</p>
+          <div class="suggestions">
+            <button class="suggestion">Explain something simply</button>
+            <button class="suggestion">Help me plan my day</button>
+            <button class="suggestion">Give me a creative idea</button>
+          </div>
+        </div>
+        <div id="messages" class="messages"></div>
+      </section>
+      <form class="composer" id="chat-form">
+        <textarea id="prompt" rows="1" placeholder="Message Dragon AI…" aria-label="Message Dragon AI"></textarea>
+        <div class="composer-bottom">
+          <span class="composer-hint">Dragon AI Preview</span>
+          <div class="composer-actions">
+            <button type="button" class="icon-button voice-button" id="voice-button" aria-label="Voice input" title="Voice input">🎙</button>
+            <button class="send-button" id="send-button" type="submit" aria-label="Send message">↑</button>
+          </div>
+        </div>
+      </form>
+      <p class="disclaimer">Preview version · Connect an AI provider to enable live AI responses.</p>
+    </main>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
