@@ -97,6 +97,28 @@ async function startWakeWord(){
 }
 $("#start-wake").addEventListener("click",startWakeWord);
 $("#stop-wake").addEventListener("click",()=>stopWakeWord(true));
+
+// Load the trained Dragon model shipped with the site automatically.
+// The upload control remains available for testing a different matching pair.
+async function loadBundledDragonModel(){
+  try{
+    const [modelResponse,metaResponse]=await Promise.all([
+      fetch("./models/dragon/wake.onnx",{cache:"no-store"}),
+      fetch("./models/dragon/wake.json",{cache:"no-store"})
+    ]);
+    if(!modelResponse.ok||!metaResponse.ok){
+      setWakeStatus("Dragon model is not published yet. The model-training workflow must finish first.");
+      return;
+    }
+    await loadDragonModel([
+      {name:"wake.onnx",arrayBuffer:()=>modelResponse.arrayBuffer()},
+      {name:"wake.json",text:()=>metaResponse.text()}
+    ]);
+  }catch(error){
+    setWakeStatus("Could not load the bundled Dragon model: "+error.message);
+  }
+}
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&wakeAudioCtx)stopWakeWord(true)});
 window.addEventListener("pagehide",()=>{if(wakeAudioCtx)stopWakeWord(false)});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
