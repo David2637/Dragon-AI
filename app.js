@@ -122,3 +122,4 @@ async function loadBundledDragonModel(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&wakeAudioCtx)stopWakeWord(true)});
 window.addEventListener("pagehide",()=>{if(wakeAudioCtx)stopWakeWord(false)});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+loadBundledDragonModel();
