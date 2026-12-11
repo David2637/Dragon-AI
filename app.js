@@ -28,7 +28,7 @@ function startVoiceCapture(fromWakeWord=false){
   recognition=new SR();recognition.lang=navigator.language||"en-GB";recognition.interimResults=false;
   recognition.onresult=e=>{const spoken=e.results?.[0]?.[0]?.transcript||"";if(spoken){prompt.value+=(prompt.value?" ":"")+spoken;prompt.focus()}};
   recognition.onerror=()=>{if(fromWakeWord)setWakeStatus("Dragon detected, but I couldn't hear your command. Try again.");else addMessage("assistant","I couldn't hear that. Please try again.")};
-  recognition.onend=()=>{recognition=null;if(fromWakeWord)setWakeStatus("Dragon detected. Say Dragon again when you're ready.")};
+  recognition.onend=()=>{recognition=null;if(fromWakeWord)setWakeStatus("Dragon detected. Tap Start listening to enable the wake word again.")};
   try{recognition.start()}catch(e){recognition=null;setWakeStatus("Couldn't start speech recognition: "+e.message)}
 }
 $("#voice-button").onclick=()=>startVoiceCapture(false);
