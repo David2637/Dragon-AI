@@ -74,10 +74,9 @@ async function startWakeWord(){
   if(!navigator.mediaDevices?.getUserMedia){setWakeStatus("Microphone access is unavailable. Use HTTPS in a supported browser.");return}
   $("#start-wake").disabled=true;setWakeStatus("Requesting microphone permission…");
   try{
-    wakeMicStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,sampleRate:16000,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    wakeAudioCtx=new AudioContext({sampleRate:16000});
+    wakeMicStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    wakeAudioCtx=new AudioContext();
     if(wakeAudioCtx.state==="suspended")await wakeAudioCtx.resume();
-    if(Math.abs(wakeAudioCtx.sampleRate-16000)>1)throw new Error("This browser did not provide 16 kHz audio. Try a supported desktop browser.");
     await wakeAudioCtx.audioWorklet.addModule("./audio-worklet.js");
     const source=wakeAudioCtx.createMediaStreamSource(wakeMicStream);
     wakeWorklet=new AudioWorkletNode(wakeAudioCtx,"wake-word-capture");
