@@ -1,51 +1,24 @@
 # Dragon wake-word implementation
 
-## First target
+Dragon uses the Heed Wake Word engine with a custom model trained for the exact phrase **Dragon**.
 
-The first wake-word target is **"Dragon" while the Dragon AI app is open and in the foreground**. Background and locked-screen listening are out of scope for this first milestone.
+## Runtime behaviour
 
-## Required behaviour
+- The app loads `models/dragon/wake.onnx` and the matching `models/dragon/wake.json` automatically.
+- The model runs locally in the browser through ONNX Runtime Web.
+- Microphone permission is requested only when the user taps **Start listening**.
+- Standby audio is processed locally; it is not uploaded to a Dragon AI server.
+- When Dragon is detected, wake-word listening stops and the app opens browser speech input for the user's command.
+- Listening stops when the user taps Stop, leaves the page, or the page becomes hidden.
 
-1. Ask for microphone permission only after the user enables wake-word listening.
-2. Run a small on-device keyword-spotting model for the phrase "Dragon".
-3. Keep audio processing local during standby. Do not stream standby microphone audio to a cloud service.
-4. When the detector reports "Dragon", pause it and hand control to the voice-capture flow.
-5. Send audio for speech recognition / AI processing only after activation and user consent.
-6. Stop microphone capture when the user disables the feature, leaves the supported foreground session, or revokes permission.
-7. Release audio buffers and inference resources when idle or stopped.
-8. Provide a visible listening indicator, a mute/stop control, and clear permission/error states.
+## Training
 
-## Current limitation
+The **Train Dragon wake-word model** GitHub Actions workflow creates and publishes the ONNX model and metadata. It uses Heed (Apache-2.0), Piper multi-speaker TTS positives, and generated distractor negatives. See [WAKE_WORD_MODEL.md](./WAKE_WORD_MODEL.md).
 
-The current Dragon AI website is a static Progressive Web App. Its microphone button uses the browser SpeechRecognition API for **push-to-talk** input. It is not a local wake-word detector and must not be presented as one. Browser speech recognition may use remote services, varies by browser, and cannot guarantee continuous listening or operation with the screen locked.
+## Platform limitations
 
-A real implementation needs a dedicated on-device keyword-spotting engine and a model that recognises "Dragon". The engine must be selected and tested for each target platform, including memory use, battery use, model licensing, microphone lifecycle, and supported browser/native runtimes. Do not add a vendor SDK or secret key until the provider and licensing requirements are confirmed.
+This implementation is a foreground-only web/PWA feature. It does not support locked-screen or background wake-word listening. iOS browser microphone and audio-worklet support varies; test on the actual device. Native iOS and Android apps need their own audio lifecycle, permissions, and platform-specific integration.
 
-## Platform plan
+## Validation still required
 
-- **Web/PWA:** foreground-only support if a suitable local inference runtime and model are integrated. Do not promise background or locked-screen operation.
-- **iOS:** use a native iOS audio implementation and respect microphone permissions, audio-session rules, and background execution limits. A PWA alone cannot provide Alexa-style always-on listening.
-- **Android:** use a native implementation with required microphone foreground-service permissions and a visible notification where applicable.
-- **Windows:** use a native microphone/audio capture component with explicit user permission and a user-visible listening control.
-
-## Low-memory design targets
-
-- Keep the chat UI separate from the wake-word inference component.
-- Use a small quantised keyword model and a low-rate audio feature pipeline where supported.
-- Do not load speech-recognition or AI models during standby.
-- Avoid retaining raw audio; use a short rolling buffer only if required by the detector.
-- Pause inference immediately after activation or when listening is disabled.
-- Measure actual idle RAM and battery use on physical devices before publishing performance claims.
-
-## Acceptance tests
-
-- "Dragon" activates the voice flow in a quiet room and normal background noise.
-- Similar-sounding words do not frequently cause false activations.
-- Standby microphone audio remains on-device.
-- Turning listening off releases the microphone and stops inference.
-- The app clearly reports unsupported platform, denied permission, and microphone-in-use states.
-- Memory and battery measurements are recorded on representative iPhone, Android, and Windows devices.
-
-## Status
-
-**Specification only — wake-word detection is not implemented yet.** The existing microphone button remains push-to-talk.
+Test with several speakers, accents, distances, and background-noise conditions. Tune the threshold if it triggers too often or misses the word. Do not claim production-grade accuracy or low battery/RAM use without measuring it on real devices.
