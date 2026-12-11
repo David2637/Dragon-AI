@@ -25,7 +25,11 @@ Serve this folder using any static web server, then open the local address in a 
 3. Integrate the foreground-only local Dragon wake-word runtime. Load a trained Dragon ONNX model and matching wake.json in the app; see [WAKE_WORD.md](./WAKE_WORD.md) and [WAKE_WORD_MODEL.md](./WAKE_WORD_MODEL.md).
 4. Package native Android and desktop builds; plan iOS distribution through Apple's supported signing and distribution process.
 
-## Wake-word runtime\n\nThe browser runtime uses the Heed Wake Word reference implementation (Apache-2.0), ONNX Runtime Web, and local microphone processing. The app accepts a trained model pair through the Dragon wake-word controls. No Dragon model is bundled yet: train/export the exact phrase `Dragon`, then load both exported files. Wake-word listening is foreground-only and stops when the page is hidden. See the upstream [Heed project](https://github.com/AndreiBulzan/heed-wakeword).\n\n## Security
+## Wake-word runtime
+
+The browser runtime uses the Heed Wake Word reference implementation (Apache-2.0), ONNX Runtime Web, and local microphone processing. The app accepts a trained model pair through the Dragon wake-word controls. No Dragon model is bundled yet: train/export the exact phrase `Dragon`, then load both exported files. Wake-word listening is foreground-only and stops when the page is hidden. See the upstream [Heed project](https://github.com/AndreiBulzan/heed-wakeword) and its [quick Colab trainer](https://colab.research.google.com/github/AndreiBulzan/heed-wakeword/blob/main/notebooks/heed_train_colab.ipynb). Upstream Apache-2.0 notices are included in `third_party/heed/`.
+
+## Security
 
 Never put an AI provider API key in browser JavaScript or commit it to this repository. Store secrets on the server in environment variables. A deployed backend and provider credentials are required for live AI responses.
 
