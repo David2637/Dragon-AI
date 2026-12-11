@@ -25,6 +25,17 @@
         <div class="top-title">Dragon AI <span class="preview-pill">PREVIEW</span></div>
         <button class="icon-button" id="theme-button" aria-label="Toggle theme">☼</button>
       </header>
+      <section class="wake-controls" aria-label="Dragon wake word controls">
+        <div class="wake-info">
+          <strong>Wake word: Dragon</strong>
+          <span id="wake-status" role="status">Model not loaded — add your Dragon model to enable listening.</span>
+        </div>
+        <label class="wake-upload">Load Dragon model
+          <input id="wake-model-files" type="file" accept=".onnx,.json" multiple>
+        </label>
+        <button type="button" class="wake-action" id="start-wake" disabled>Start listening</button>
+        <button type="button" class="wake-action secondary" id="stop-wake" disabled>Stop</button>
+      </section>
       <section class="conversation" id="conversation" aria-live="polite">
         <div class="welcome" id="welcome">
           <img src="./dragon.svg" class="hero-mark" alt="Dragon AI logo">
@@ -52,6 +63,6 @@
       <p class="disclaimer">Preview version · Connect an AI provider to enable live AI responses.</p>
     </main>
   </div>
-  <script src="./app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>\n  <script src="./app.js" defer></script>
 </body>
 </html>
