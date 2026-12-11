@@ -1,0 +1,1 @@
+{"name":"Dragon AI","short_name":"Dragon AI","description":"Your AI assistant, wherever you go.","start_url":"./","scope":"./","display":"standalone","background_color":"#101018","theme_color":"#101018","icons":[{"src":"./dragon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
