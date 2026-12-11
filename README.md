@@ -22,7 +22,7 @@ Serve this folder using any static web server, then open the local address in a 
 
 1. Connect a cloud AI provider through a secure server-side API route.
 2. Add secure sign-in and synced conversation history.
-3. Improve voice conversations and add optional wake-word activation where platform permissions allow.
+3. Implement the foreground-only local Dragon wake-word detector described in [WAKE_WORD.md](./WAKE_WORD.md); the current microphone button is still push-to-talk.
 4. Package native Android and desktop builds; plan iOS distribution through Apple's supported signing and distribution process.
 
 ## Security
