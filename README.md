@@ -4,9 +4,7 @@ Dragon AI is a cross-device, cloud-powered assistant project.
 
 ## Project status
 
-**Preview foundation created.** This repository currently contains an installable Progressive Web App (PWA) shell with a responsive chat interface, theme toggle, browser voice input where supported, and an offline app shell.
-
-Live AI responses are **not connected yet**. The current assistant response clearly identifies preview mode; it does not pretend to be a functioning AI model.
+**Live AI integration added.** The PWA sends conversation history to a server-side Vercel function, which calls the OpenAI Responses API. The OpenAI API key stays in Vercel environment variables and is never placed in browser code.
 
 ## Run locally
 
@@ -20,7 +18,7 @@ Serve this folder using any static web server, then open the local address in a 
 
 ## Planned work
 
-1. Connect a cloud AI provider through a secure server-side API route.
+1. Deploy this repository to Vercel and set `OPENAI_API_KEY` and `DRAGON_ACCESS_CODE` as server environment variables.
 2. Add secure sign-in and synced conversation history.
 3. Train and bundle the foreground-only local Dragon wake-word model with the GitHub Actions workflow; the app loads `models/dragon/wake.onnx` and its matching `wake.json` automatically. See [WAKE_WORD.md](./WAKE_WORD.md) and [WAKE_WORD_MODEL.md](./WAKE_WORD_MODEL.md).
 4. Package native Android and desktop builds; plan iOS distribution through Apple's supported signing and distribution process.
@@ -31,7 +29,7 @@ The browser runtime uses the Heed Wake Word reference implementation (Apache-2.0
 
 ## Security
 
-Never put an AI provider API key in browser JavaScript or commit it to this repository. Store secrets on the server in environment variables. A deployed backend and provider credentials are required for live AI responses.
+Never put an AI provider API key in browser JavaScript or commit it to this repository. Store secrets on the server in environment variables. The Vercel API function requires `OPENAI_API_KEY` and `DRAGON_ACCESS_CODE` environment variables. Do not put either value in GitHub or browser JavaScript.
 
 ## License
 
