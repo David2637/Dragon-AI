@@ -11,7 +11,36 @@ function addMessage(role,text){
 function refreshHistory(){historyList.replaceChildren();chats.forEach(chat=>{const b=document.createElement("button");b.className="history-item"+(chat===activeChat?" active":"");b.textContent=chat[0]?.text.slice(0,32)||"New chat";b.onclick=()=>{activeChat=chat;renderChat();refreshHistory();$("#sidebar").classList.remove("open")};historyList.append(b)})}
 function renderChat(){messages.replaceChildren();welcome.hidden=activeChat.length>0;activeChat.forEach(m=>addMessage(m.role,m.text))}
 function saveChat(){if(!chats.includes(activeChat))chats.unshift(activeChat);refreshHistory()}
-function send(text){text=text.trim();if(!text)return;addMessage("user",text);activeChat.push({role:"user",text});saveChat();prompt.value="";prompt.style.height="auto";const note="I'm in preview mode right now, so live AI replies aren't connected yet. The next step is to connect Dragon AI to a secure cloud AI service.";addMessage("assistant",note);activeChat.push({role:"assistant",text:note});saveChat()}
+async function send(text){
+  text=text.trim();if(!text)return;
+  let accessCode=sessionStorage.getItem("dragon-access-code");
+  if(!accessCode){
+    accessCode=window.prompt("Enter your Dragon AI access code (the value you set as DRAGON_ACCESS_CODE in Vercel):");
+    if(!accessCode)return;
+    accessCode=accessCode.trim();
+    sessionStorage.setItem("dragon-access-code",accessCode);
+  }
+  const history=activeChat.slice(-20).map(m=>({role:m.role,content:m.text}));
+  addMessage("user",text);activeChat.push({role:"user",text});saveChat();
+  prompt.value="";prompt.style.height="auto";
+  const waiting=addMessage("assistant","Dragon is thinking…");
+  const bubble=waiting.querySelector(".bubble");
+  $("#send-button").disabled=true;
+  try{
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-dragon-access-code":accessCode},
+      body:JSON.stringify({messages:[...history,{role:"user",content:text}]})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(response.status===401){sessionStorage.removeItem("dragon-access-code");throw new Error("That access code wasn't accepted. Send your message again and enter the correct code.");}
+    if(!response.ok)throw new Error(data.error||"Dragon couldn't reach its AI service. Please try again.");
+    const answer=String(data.reply||"").trim()||"I didn't receive a text reply. Please try again.";
+    bubble.textContent=answer;activeChat.push({role:"assistant",text:answer});saveChat();
+  }catch(error){
+    bubble.textContent=error.message||"Something went wrong. Please try again.";
+  }finally{$("#send-button").disabled=false;prompt.focus()}
+}
 $("#chat-form").addEventListener("submit",e=>{e.preventDefault();send(prompt.value)});
 prompt.addEventListener("input",()=>{prompt.style.height="auto";prompt.style.height=Math.min(prompt.scrollHeight,150)+"px"});
 prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#chat-form").requestSubmit()}});
