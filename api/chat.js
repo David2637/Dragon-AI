@@ -1,8 +1,5 @@
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed." }); }
-  const expectedCode = process.env.DRAGON_ACCESS_CODE;
-  const suppliedCode = req.headers["x-dragon-access-code"];
-  if (!expectedCode || !suppliedCode || suppliedCode !== expectedCode) return res.status(401).json({ error: "Dragon access code required." });
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "Dragon's Gemini service has not been configured yet." });
   try {
