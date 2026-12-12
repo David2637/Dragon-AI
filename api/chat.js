@@ -3,8 +3,8 @@ module.exports = async function handler(req, res) {
   const expectedCode = process.env.DRAGON_ACCESS_CODE;
   const suppliedCode = req.headers["x-dragon-access-code"];
   if (!expectedCode || !suppliedCode || suppliedCode !== expectedCode) return res.status(401).json({ error: "Dragon access code required." });
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return res.status(503).json({ error: "Dragon's AI service has not been configured yet." });
+  const apiKey = process.env.GOOGLE_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: "Dragon's Gemini service has not been configured yet." });
   try {
     const raw = typeof req.body === "string" ? req.body : JSON.stringify(req.body || {});
     if (raw.length > 30000) return res.status(413).json({ error: "That conversation is too long. Start a new chat and try again." });
@@ -12,26 +12,24 @@ module.exports = async function handler(req, res) {
     if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 21) return res.status(400).json({ error: "A valid conversation is required." });
     const messages = body.messages.map(item => {
       if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") throw new Error("Invalid conversation message.");
-      return { role: item.role, content: item.content.slice(0, 6000) };
+      return { role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.content.slice(0, 6000) }] };
     });
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-6.2-sol",
-        instructions: "You are Dragon, a friendly, capable personal AI assistant. Be clear, useful, and honest. Do not claim to control devices or services unless an authorised integration is actually connected.",
-        input: messages,
-        max_output_tokens: 700,
-        store: false
+        systemInstruction: { parts: [{ text: "You are Dragon, a friendly, capable personal AI assistant. Be clear, useful, and honest. Do not claim to control devices or services unless an authorised integration is actually connected." }] },
+        contents: messages,
+        generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
       })
     });
     const result = await upstream.json();
     if (!upstream.ok) {
-      console.error("OpenAI API error:", result && result.error && result.error.message || upstream.status);
-      return res.status(502).json({ error: "Dragon couldn't get a response from the AI service. Check the API key and API billing, then try again." });
+      console.error("Gemini API error:", result && result.error && result.error.message || upstream.status);
+      return res.status(502).json({ error: "Dragon couldn't get a response from Gemini. Check the Google API key, model access and usage limits, then try again." });
     }
-    const reply = result.output_text || (result.output || []).filter(item => item.type === "message").flatMap(item => item.content || []).filter(item => item.type === "output_text").map(item => item.text).join("\n");
-    if (!reply) return res.status(502).json({ error: "The AI service returned an empty reply. Please try again." });
+    const reply = (result.candidates || []).flatMap(candidate => candidate.content && candidate.content.parts || []).map(part => part.text || "").filter(Boolean).join("\n");
+    if (!reply) return res.status(502).json({ error: "Gemini returned an empty reply. Please try again." });
     return res.status(200).json({ reply });
   } catch (error) {
     console.error("Dragon chat error:", error);
