@@ -20,7 +20,6 @@ Serve this folder using any static web server, then open the local address in a 
 
 Set these Vercel environment variables for Production and Preview:
 - `GOOGLE_API_KEY`: your private Google Gemini API key.
-- `DRAGON_ACCESS_CODE`: your private Dragon access password.
 
 Remove the old `OPENAI_API_KEY` variable; Dragon's chat backend no longer uses OpenAI. Redeploy after changing environment variables.
 
@@ -30,7 +29,7 @@ The browser runtime uses the Heed Wake Word reference implementation (Apache-2.0
 
 ## Security
 
-Never put an AI provider API key in browser JavaScript or commit it to this repository. Store secrets on the server in Vercel environment variables. The Vercel API function requires `GOOGLE_API_KEY` and `DRAGON_ACCESS_CODE`. Do not put either value in GitHub or browser JavaScript.
+Never put an AI provider API key in browser JavaScript or commit it to this repository. Store secrets on the server in Vercel environment variables. The Vercel API function requires `GOOGLE_API_KEY`. The chat endpoint is intentionally public and has no password gate, so protect your API quota with provider-side limits and monitoring. Never put the API key in GitHub or browser JavaScript.
 
 ## License
 
