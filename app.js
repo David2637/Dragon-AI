@@ -13,13 +13,6 @@ function renderChat(){messages.replaceChildren();welcome.hidden=activeChat.lengt
 function saveChat(){if(!chats.includes(activeChat))chats.unshift(activeChat);refreshHistory()}
 async function send(text){
   text=text.trim();if(!text)return;
-  let accessCode=sessionStorage.getItem("dragon-access-code");
-  if(!accessCode){
-    accessCode=window.prompt("Enter your Dragon AI access code (the value you set as DRAGON_ACCESS_CODE in Vercel):");
-    if(!accessCode)return;
-    accessCode=accessCode.trim();
-    sessionStorage.setItem("dragon-access-code",accessCode);
-  }
   const history=activeChat.slice(-20).map(m=>({role:m.role,content:m.text}));
   addMessage("user",text);activeChat.push({role:"user",text});saveChat();
   prompt.value="";prompt.style.height="auto";
@@ -29,11 +22,10 @@ async function send(text){
   try{
     const response=await fetch("/api/chat",{
       method:"POST",
-      headers:{"Content-Type":"application/json","x-dragon-access-code":accessCode},
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({messages:[...history,{role:"user",content:text}]})
     });
     const data=await response.json().catch(()=>({}));
-    if(response.status===401){sessionStorage.removeItem("dragon-access-code");throw new Error("That access code wasn't accepted. Send your message again and enter the correct code.");}
     if(!response.ok)throw new Error(data.error||"Dragon couldn't reach its AI service. Please try again.");
     const answer=String(data.reply||"").trim()||"I didn't receive a text reply. Please try again.";
     bubble.textContent=answer;activeChat.push({role:"assistant",text:answer});saveChat();
